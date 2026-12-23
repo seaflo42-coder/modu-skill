@@ -66,7 +66,7 @@ footer{color:var(--soft);font-size:14px;margin-top:40px;padding-inline:12px}
 dialog{position:sticky;top:120px;width:100%;max-width:none;max-height:calc(100dvh - 136px);overflow:auto;overscroll-behavior:contain;margin:0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink)}
 #t{font-size:24px;line-height:1.35;margin:0}
 #d{margin:8px 0 0;color:var(--soft)}
-#say{margin-top:20px;padding:14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg)}
+#say{padding:14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg)}
 #say:focus-within{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}
 #say label{display:block;color:var(--act);font-weight:600;overflow-wrap:anywhere}
 #task{display:block;width:100%;min-height:84px;resize:none;field-sizing:content;max-height:240px;margin:2px 0 12px;padding:0;border:0;background:none;outline:0}
@@ -74,13 +74,14 @@ dialog{position:sticky;top:120px;width:100%;max-width:none;max-height:calc(100dv
 #use{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--plate);color:#fff;font-weight:600}
 #use:hover{background:#00532f}
 .said{margin:0;font-size:15px}.said:not(:empty){margin-top:10px}
-#more{margin-top:28px}
-#more h3{padding:0;margin:0 0 8px;font-size:15px;color:var(--ink)}
-.way{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+dialog h3{padding:0;margin:24px 0 8px;font-size:16px;color:var(--ink)}
+dialog h3 b{margin-right:8px;color:var(--act)}
+#more:not(:empty){margin-top:24px;border-top:1px solid var(--line)}
+.way{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:4px 16px;align-items:center}#more .way{padding-top:14px}
 .way p{margin:0;font-size:15px;color:var(--soft)}
 .way button,.way a{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;border:1px solid var(--soft);border-radius:6px;background:none;color:inherit;text-decoration:none;font-weight:500;font-size:15px}
 .way button:hover,.way a:hover{background:var(--tint)}
-#got{margin:0}#cmd{display:block;font-size:14px;color:var(--soft);user-select:all;margin-top:4px}
+#cmd{display:block;font-size:14px;color:var(--soft);user-select:all;margin-top:4px}
 #x{display:none}
 
 @media(max-width:1120px){main{grid-template-columns:minmax(0,1fr) 372px;gap:28px}nav{display:none}
@@ -107,6 +108,7 @@ html:has(dialog:modal){overflow:hidden}
 <footer>마지막 갱신 2026-12-23. 즐겨찾기는 이 브라우저에만 저장됩니다.</footer></section>
 <dialog id="sign" aria-labelledby="t"><button id="x">닫기</button>
 <h2 id="t"></h2><p id="d"></p>
+<div id="first"></div><h3 id="second"></h3>
 <div id="say"><label id="cmdname" for="task"></label><textarea id="task" placeholder="여기에 할 일을 적으세요. 비워 두고 대화창에서 적어도 됩니다."></textarea>
 <button id="use">문장 복사</button></div><p id="used" class="said" role="status"></p>
 <div id="more"></div></dialog></main>
@@ -548,7 +550,7 @@ const D={"cats":[["web","웹·앱 화면 디자인","디자인"],["style","웹 �
 {"n":"reverse-engineer-anything","c":"analyze","k":"남이 만든 앱이 속에서 어떻게 작동하는지 알아내기","x":1,"u":"https://github.com/morluto/rea/tree/HEAD/.agents/skills/reverse-engineer-anything","d":"소스가 없는 앱이나 웹을 근거와 함께 살핍니다. REA 도구가 필요합니다.","r":"앱·프로그램이 어떻게 동작하는지"},
 {"n":"craft-anything","c":"analyze","k":"앱이나 사이트가 어떻게 만들어졌는지 조사","x":1,"u":"https://github.com/storytold/craft-anything","d":"조사 내용을 계획과 기록으로 남깁니다. 맥 앱을 따로 설치해야 합니다."},
 {"n":"reverse-engineer-devices-and-apps","c":"analyze","k":"스피커·조명 같은 기기가 앱과 통신하는 방식 알아내기","x":1,"u":"https://github.com/MengTo/Skills/tree/HEAD/agent-skills/mac-development/reverse-engineer-devices-and-apps","d":"내가 가진 기기와 내 네트워크에서만 조사합니다."},
-{"n":"clone-website","c":"analyze","k":"주소만 주면 그 웹사이트를 똑같이 따라 만들기","x":1,"u":"https://github.com/JCodesMore/ai-website-cloner-template/tree/HEAD/.agents/skills/clone-website","d":"글, 사진, 움직임까지 재현합니다. 연습용이며 공개 전 글과 사진은 바꾸세요.","r":"웹 페이지를 내 컴퓨터에 다시 만들기"},
+{"n":"clone-website","c":"analyze","k":"주소만 주면 그 웹사이트를 똑같이 따라 만들기","x":1,"u":"https://github.com/JCodesMore/ai-website-cloner-template/tree/HEAD/.agents/skills/clone-website","d":"글, 사진, 움직임까지 재현합니다. 연습용이며 공개 전 글과 사진은 바꾸세요.","r":"마음에 드는 웹사이트를 똑같이 따라 만들기"},
 {"n":"replica-recon","c":"analyze","k":"비슷한 앱 만들기 1단계: 참고 앱의 화면과 기능 정리","x":1,"u":"https://github.com/Jakeschincariol/replica-skill/tree/HEAD/replica-recon","d":"공개 페이지와 캡처를 보고 화면 목록과 기능표를 만듭니다.","r":"앱을 참고해 내 버전 만들기"},
 {"n":"replica-architect","c":"analyze","k":"비슷한 앱 만들기 2단계: 쓸 기술과 저장할 정보 정하기","x":1,"u":"https://github.com/Jakeschincariol/replica-skill/tree/HEAD/replica-architect","d":"관리하기 쉬운 기술을 고르고 데이터 저장 구조를 짭니다."},
 {"n":"replica-design","c":"analyze","k":"비슷한 앱 만들기 3단계: 색·글꼴·버튼 새로 디자인","x":1,"u":"https://github.com/Jakeschincariol/replica-skill/tree/HEAD/replica-design","d":"원본 자산은 쓰지 않고 새 디자인 규칙과 부품을 정합니다."},
@@ -786,7 +788,11 @@ const line=()=>`${cmd(st.n)} ${$('task').value.trim()}`;
 function sign(){
  const s=by[st.n],i=inst(s);
  $('t').textContent=s.k;$('d').textContent=s.d||'';$('cmdname').textContent=cmd(st.n);$('used').textContent='';
- $('more').innerHTML=s.u?`<h3>다른 컴퓨터에서 쓰려면</h3>${i?'<div class="way"><p>설치 명령을 복사합니다. 대화창에 붙여 넣고 보내면 설치됩니다.</p><button id="inst">설치 명령 복사</button></div>':'<div class="way"><p>명령 하나로는 설치되지 않습니다. 파일을 받아 AI에게 설치를 부탁하세요.</p></div>'}<div class="way"><p>설치하지 않고 내용만 봅니다. 압축 파일로 받습니다.</p><a id="file" href="${esc(dl(s))}" target="_blank" rel="noopener">파일만 받기</a></div><p id="got" class="said" role="status"></p><span id="cmd"></span>`:'<h3>다른 컴퓨터에서 쓰려면</h3><div class="way"><p>공개된 원본이 없어 여기서는 설치하거나 받을 수 없습니다.</p></div>';
+ // 순서대로 보여 준다: 설치(스킬마다 한 번) 다음에 쓰기. 설치할 수 없으면 번호 없이 이유를 먼저 알린다
+ const h=n=>i?`<b>${n}</b>`:'';
+ $('first').innerHTML=`<h3>${h(1)}${i?'처음 한 번만 설치':'설치 안내'}</h3><div class="way">${i?'<p>대화창에 붙여 넣고 보내세요. 이미 설치했으면 2번으로 가세요.</p><button id="inst">설치 명령 복사</button>':`<p style="grid-column:1/-1">${s.u?'명령 하나로는 설치되지 않습니다. 아래에서 파일을 받아 AI에게 설치를 부탁하세요.':'공개된 원본이 없어 여기서는 설치할 수 없습니다. 이미 설치된 컴퓨터에서만 쓸 수 있습니다.'}</p>`}</div><p id="got" class="said" role="status"></p><span id="cmd"></span>`;
+ $('second').innerHTML=h(2)+(i?'새 대화에서 쓰기':'설치된 컴퓨터에서 쓰기');
+ $('more').innerHTML=s.u?`<div class="way"><p>설치하지 않고 내용만 봅니다. 압축 파일로 받습니다.</p><a id="file" href="${esc(dl(s))}" target="_blank" rel="noopener">파일만 받기</a></div><p id="filed" class="said" role="status"></p>`:'';
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch{}a.remove();return r}}
 const small=matchMedia('(max-width:800px)'),box=$('sign');
@@ -806,7 +812,7 @@ $('task').addEventListener('input',e=>{st.edited=!!e.target.value.trim();$('used
 box.addEventListener('click',e=>{if(e.target==box&&small.matches)box.close()});
 document.addEventListener('click',async e=>{
  const tool=st.t=='codex'?'Codex':'Claude Code';
- if(e.target.closest('#file')){$('cmd').textContent='';$('got').textContent='새 창에서 받습니다. 끝날 때까지 그 창을 닫지 마세요. "rate limit"이라고 나오면 한 시간 뒤에 다시 받으세요.';return}
+ if(e.target.closest('#file')){$('filed').textContent='새 창에서 받습니다. 끝날 때까지 그 창을 닫지 마세요. "rate limit"이라고 나오면 한 시간 뒤에 다시 받으세요.';return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.c){setCat(d.c);document.querySelector(`#cats [data-c="${d.c}"]`).focus({preventScroll:true})}
  else if(d.t){st.t=d.t;save('skill-tool',d.t);draw()}
@@ -817,7 +823,7 @@ document.addEventListener('click',async e=>{
  else if(b.id=='home'||b.id=='reset'){$('q').value=$('task').value='';st.q='';st.edited=false;setCat('rec');scrollTo(0,0)}
  else if(b.id=='x')box.close();
  else if(b.id=='use')$('used').textContent=await copy(line())?`복사했습니다. ${tool} 대화창에 붙여 넣으세요.`:`자동 복사가 안 됩니다. 이 문장을 직접 복사하세요: ${line()}`;
- else if(b.id=='inst'){const c=inst(by[st.n]);$('cmd').textContent=c;$('got').textContent=await copy(c)?`설치 명령을 복사했습니다. ${tool} 대화창에 붙여 넣고 보내세요.`:'자동 복사가 안 됩니다. 아래 명령을 직접 복사하세요.'}
+ else if(b.id=='inst'){const c=inst(by[st.n]);$('cmd').textContent=c;$('got').textContent=await copy(c)?`설치 명령을 복사했습니다. ${tool} 대화창에 붙여 넣고 보내세요. 설치가 끝나면 새 대화를 여세요.`:'자동 복사가 안 됩니다. 아래 명령을 직접 복사하세요.'}
 });
 fit();draw();
 // Claude 데스크톱 앱에서만: 밖에서는 앱 설치·열기 버튼, 설치한 앱 안에서는 아이콘과 단축키. 브라우저와 휴대폰에서는 아무것도 보이지 않는다
