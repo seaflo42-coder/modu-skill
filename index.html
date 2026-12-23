@@ -17,7 +17,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:20px}
 h1{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0}
-#home{min-height:44px;padding:0;border:0;background:none;font-weight:700}#home:hover{color:var(--act)}
+#home svg{width:28px;height:28px;flex:none}
+#home{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:700}#home:hover{color:var(--act)}
 #desk{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-left:auto;font-size:15px}#note{color:var(--soft)}
 #app{min-height:44px;padding:0;border:0;background:none;color:var(--act);text-decoration:underline;text-underline-offset:4px}
 #tool{display:flex;align-items:center;gap:4px}
@@ -87,7 +88,7 @@ dialog h3 b{margin-right:8px;color:var(--act)}
 
 @media(max-width:1120px){main{grid-template-columns:minmax(0,1fr) 372px;gap:28px}nav{display:none}
 #pick{display:block;width:100%;height:48px;padding:0 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);margin-bottom:16px}}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}
+@media(max-width:800px){header{column-gap:8px}#home{gap:8px}main{grid-template-columns:minmax(0,1fr)}
 .row,h3,footer,#n,#none,#hint{padding-inline:0}li:hover,li.on{background:none}.on .row b{color:inherit}
 #tool span{display:none}#tool button{padding:0 8px}
 dialog{position:fixed;inset:auto 0 0;max-height:92dvh;padding:4px 20px 24px;border:0;border-radius:20px 20px 0 0}
@@ -97,7 +98,7 @@ html:has(dialog:modal){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["shortcuts"]}</script></head><body>
-<header class="wrap"><h1><button id="home" title="처음 화면으로">모두의 스킬</button></h1><div id="desk"><span id="note" role="status"></span><button id="app" hidden></button></div>
+<header class="wrap"><h1><button id="home" title="처음 화면으로"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="#1e2522" stroke="#56635c"/><path d="M12.2 24.6 19.8 7.4" stroke="#6fe3a8" stroke-width="5" stroke-linecap="round"/></svg>모두의 스킬</button></h1><div id="desk"><span id="note" role="status"></span><button id="app" hidden></button></div>
 <div id="tool" role="group" aria-label="쓰는 도구"><span>쓰는 도구</span><button data-t="claude">Claude Code</button><button data-t="codex">Codex</button></div></header>
 <div id="find"><div class="wrap"><label><input id="q" type="search" aria-label="하고 싶은 일" placeholder="신제품 홍보 영상 만들어 줘" autocomplete="off" enterkeyhint="search"></label><button id="clear" hidden>지우기</button></div></div>
 <div id="ex" class="wrap"></div>
