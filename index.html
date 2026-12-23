@@ -56,6 +56,7 @@ li.on{background:var(--tint)}
 .row b{display:block;font-size:17px;line-height:1.4}
 .on .row b{color:var(--act)}
 .row span{display:block;color:var(--soft);font-size:15px}
+.row i{display:block;font-style:normal;font-size:14px;color:var(--act);overflow-wrap:anywhere}
 .star{width:44px;height:44px;border:0;background:none;color:var(--soft);display:grid;place-items:center;border-radius:8px}
 .star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
 .star[aria-pressed=true]{color:var(--ink)}.star[aria-pressed=true] svg{fill:var(--mark)}
@@ -785,7 +786,7 @@ function makeSearch(skills, catNames, wordsText) {
 
 const search=makeSearch(D.skills.filter(s=>!s.h),names,D.words);
 const find=()=>(st.q.trim()?search(st.q):D.skills).filter(inTool);
-const row=s=>`<li class="${s.n==st.n?'on':''}"><button class="row" data-n="${esc(s.n)}"><b>${esc(s.k)}</b><span>${s.f?esc(s.f)+'<br>':''}${esc(s.d||'')}</span></button><button class="star" data-f="${esc(s.n)}" aria-pressed="${fav.has(s.n)}" aria-label="${esc(s.k)} 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></li>`;
+const row=s=>`<li class="${s.n==st.n?'on':''}"><button class="row" data-n="${esc(s.n)}"><b>${esc(s.k)}</b> <i>${esc(s.n.split(':').pop())}</i><span>${s.f?esc(s.f)+'<br>':''}${esc(s.d||'')}</span></button><button class="star" data-f="${esc(s.n)}" aria-pressed="${fav.has(s.n)}" aria-label="${esc(s.k)} 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></li>`;
 function draw(){
  $('clear').hidden=!$('q').value;
  const all=find(),searching=!!st.q.trim(),show=all.filter(s=>inCat(s,st.c));
