@@ -3,6 +3,7 @@
 <title>모두의 스킬</title>
 <meta name="claude:search" content="모두의 스킬(옛 이름 스킬 안내판). 설치된 AI 스킬을 한국어로 찾아보는 페이지. 하고 싶은 일을 적으면 맞는 스킬이 나오고, 고른 스킬로 대화창에 붙여 넣을 문장을 만들어 복사한다. 큰 입력칸이 제목을 대신하고, 분야별 목록과 문장을 완성하는 상세 칸이 있는 디렉터리.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-.5 -.5 33 33%22%3E%3Cpath d=%22M32.0 16.0L32.0 21.8L31.9 23.6L31.8 24.9L31.7 26.0L31.5 26.9L31.3 27.7L31.0 28.3L30.7 28.9L30.3 29.5L29.9 29.9L29.5 30.3L28.9 30.7L28.3 31.0L27.7 31.3L26.9 31.5L26.0 31.7L24.9 31.8L23.6 31.9L21.8 32.0L16.0 32.0L10.2 32.0L8.4 31.9L7.1 31.8L6.0 31.7L5.1 31.5L4.3 31.3L3.7 31.0L3.1 30.7L2.5 30.3L2.1 29.9L1.7 29.5L1.3 28.9L1.0 28.3L0.7 27.7L0.5 26.9L0.3 26.0L0.2 24.9L0.1 23.6L0.0 21.8L0.0 16.0L0.0 10.2L0.1 8.4L0.2 7.1L0.3 6.0L0.5 5.1L0.7 4.3L1.0 3.7L1.3 3.1L1.7 2.5L2.1 2.1L2.5 1.7L3.1 1.3L3.7 1.0L4.3 0.7L5.1 0.5L6.0 0.3L7.1 0.2L8.4 0.1L10.2 0.0L16.0 0.0L21.8 0.0L23.6 0.1L24.9 0.2L26.0 0.3L26.9 0.5L27.7 0.7L28.3 1.0L28.9 1.3L29.5 1.7L29.9 2.1L30.3 2.5L30.7 3.1L31.0 3.7L31.3 4.3L31.5 5.1L31.7 6.0L31.8 7.1L31.9 8.4L32.0 10.2Z%22 fill=%22%231e2522%22 stroke=%22%2356635c%22/%3E%3Cpath d=%22M12.2 24.6 19.8 7.4%22 stroke=%22%236fe3a8%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -20,7 +21,7 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0}
 #home svg{width:28px;height:28px;flex:none}
 #home{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:700}#home:hover{color:var(--act)}
 #desk{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-left:auto;font-size:15px}#note{color:var(--soft)}
-#app{min-height:44px;padding:0;border:0;background:none;color:var(--act);text-decoration:underline;text-underline-offset:4px}
+#app,#app2{min-height:44px;padding:0;border:0;background:none;color:var(--act);text-decoration:underline;text-underline-offset:4px}
 #tool{display:flex;align-items:center;gap:4px}
 #tool span{color:var(--soft);font-size:15px;margin-right:8px}
 #tool button{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft)}
@@ -91,12 +92,16 @@ dialog h3 b{margin-right:8px;color:var(--act)}
 #pick{display:block;width:100%;height:48px;padding:0 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);margin-bottom:16px}}
 @media(max-width:800px){header{column-gap:8px}#home{gap:8px}main{grid-template-columns:minmax(0,1fr)}
 .row,h3,footer,#n,#none,#hint,.tip{padding-inline:0}li:hover,li.on{background:none}.on .row b{color:inherit}
-#tool span{display:none}#tool button{padding:0 8px}
+#app.web,#tool span{display:none}#tool button{padding:0 8px}
 dialog{position:fixed;inset:auto 0 0;max-height:92dvh;padding:20px 20px 24px;border:0;border-radius:20px 20px 0 0}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 html:has(dialog:modal){overflow:hidden}
 #x{display:block;float:right;min-height:44px;margin:-6px -10px 4px 12px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--soft);font-weight:500;outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}}
+#how{width:min(400px,calc(100% - 32px));padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+#how::backdrop{background:rgb(0 0 0/.5)}
+#how h2{margin:0 0 4px;padding:0;font-size:20px}#how p{margin:0;color:var(--soft)}#how ol{margin:16px 0 20px;padding-left:22px}#how li{padding:4px 0;border:0;list-style:decimal;display:list-item}#how li::marker{color:var(--act);font-weight:700}
+#how button{width:100%;min-height:44px;border:1px solid var(--soft);border-radius:6px;background:none;font-weight:500}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["shortcuts"]}</script></head><body>
 <header class="wrap"><h1><button id="home" title="처음 화면으로"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="#1e2522" stroke="#56635c"/><path d="M12.2 24.6 19.8 7.4" stroke="#6fe3a8" stroke-width="5" stroke-linecap="round"/></svg>모두의 스킬</button></h1><div id="desk"><span id="note" role="status"></span><button id="app" hidden></button></div>
@@ -109,13 +114,14 @@ html:has(dialog:modal){overflow:hidden}
 <p id="hint" hidden></p>
 <div id="list"></div>
 <div id="none" hidden><p id="why"></p><button id="menu" data-n="메뉴">AI에게 물어보는 문장 만들기</button><button id="reset">추천 보기</button></div>
-<footer>마지막 갱신 2026-12-23. 즐겨찾기는 이 브라우저에만 저장돼요.</footer></section>
+<footer>마지막 갱신 2026-12-24. 즐겨찾기는 이 브라우저에만 저장돼요. <button id="app2" hidden>앱처럼 쓰기</button></footer></section>
 <dialog id="sign" aria-labelledby="t"><button id="x">닫기</button>
 <h2 id="t" tabindex="-1" autofocus></h2><p id="d"></p>
 <div id="first"></div><h3 id="second"></h3>
 <div id="say"><label id="cmdname" for="task"></label><textarea id="task" placeholder="가진 자료와 원하는 결과를 적으세요. 비워 두고 대화창에서 적어도 돼요."></textarea>
 <button id="use">문장 복사</button></div><p id="used" class="said" role="status"></p>
 <div id="more"></div></dialog></main>
+<div id="how" popover role="dialog" aria-labelledby="howt"><h2 id="howt">앱처럼 쓰기</h2><p id="howp"></p><ol id="hows"></ol><button popovertarget="how" popovertargetaction="hide">닫기</button></div>
 <script>{
 const D={"cats":[["hot","새로 뜨는 스킬",""],["web","웹·앱 화면 디자인","디자인"],["style","웹 스타일 고르기","디자인"],["fx","웹 움직임·효과","디자인"],["brand","로고·패키지·이미지","디자인"],["art","그림·일러스트","디자인"],["video","영상","영상·3D·게임"],["3d","3D","영상·3D·게임"],["game","게임 만들기","영상·3D·게임"],["unity","유니티","영상·3D·게임"],["write","글·문서·발표 자료","글·사업"],["biz","사업·마케팅","글·사업"],["shop","쇼핑몰","글·사업"],["analyze","앱 분석·따라 만들기","개발·분석"],["dev","개발·작업 도구","개발·분석"],["gsd","GSD 프로젝트 관리","개발·분석"]],"skills":[{"n":"design-taste-frontend","c":"web","k":"개성 있는 홈페이지 만들기","x":1,"u":"https://github.com/Leonxlnx/taste-skill/tree/HEAD/skills/taste-skill","d":"시안마다 비슷한 카드만 나온다면 큰 사진 한 장을 중심에 두는 등 제목과 이미지 배치를 달리해요.","r":"새 화면을 개성 있게 디자인"},
 {"n":"frontend-design","c":"web","k":"새 웹 화면 디자인하고 구현하기","x":1,"u":"https://github.com/anthropics/skills/tree/HEAD/skills/frontend-design","d":"기능만 정해졌을 때 어울리는 색과 글꼴을 골라 작동하는 화면을 만들어요.","r":"새 화면을 개성 있게 디자인"},
@@ -853,6 +859,20 @@ document.addEventListener('click',async e=>{
  else if(b.id=='inst'){const c=inst(by[st.n]);$('cmd').textContent=c;$('got').textContent=await copy(c)?`설치 명령을 복사했어요. ${tool} 대화창에 붙여 넣고 보내세요. 설치가 끝나면 새 대화를 여세요.`:'자동 복사가 안 돼요. 아래 명령을 직접 복사하세요.'}
 });
 fit();draw();
+// 우리 주소(깃허브)를 브라우저로 열었을 때만: 앱처럼 설치하기. claude.ai에서는 아래의 Claude 앱 설치를 쓴다
+if(self==self.top&&!self.claude&&location.protocol.startsWith('http')&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){
+ let ask;const bs=[$('app'),$('app2')],ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+ const [p,...steps]=/iPhone|iPad/.test(ua)||/Macintosh/.test(ua)&&touch?['홈 화면에 아이콘을 만들어요.','공유 버튼을 누르세요. 안 보이면 점 세 개(···)를 먼저 누르세요.','“홈 화면에 추가”를 누르세요.','“추가”를 누르세요.']
+  :/Android/.test(ua)?['홈 화면에 아이콘을 만들어요.','브라우저의 점 세 개를 누르세요.','“홈 화면에 추가”를 누르세요.']
+  :/Edg\//.test(ua)?['따로 뜨는 창과 아이콘이 생겨요.','오른쪽 위의 점 세 개를 누르세요.','“앱”에서 “이 사이트를 앱으로 설치”를 누르세요.']
+  :/Chrome\//.test(ua)?['따로 뜨는 창과 아이콘이 생겨요.','오른쪽 위의 점 세 개를 누르세요.','“전송, 저장, 공유”에서 “페이지를 앱으로 설치”를 누르세요.']
+  :/Safari\//.test(ua)?['Dock에 아이콘이 생겨요. macOS 14 이상에서 돼요.','화면 맨 위 메뉴에서 “파일”을 누르세요.','“Dock에 추가”를 누르세요.','“추가”를 누르세요.']
+  :['이 브라우저에서는 설치할 수 없어요. 크롬이나 사파리에서 이 주소를 여세요.'];
+ $('howp').textContent=p;$('hows').append(...steps.map(s=>Object.assign(document.createElement('li'),{textContent:s})));
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+ addEventListener('appinstalled',()=>bs.forEach(b=>b.hidden=true));
+ for(const b of bs){b.className='web';b.textContent='앱처럼 쓰기';b.hidden=false;b.onclick=()=>{if(ask){ask.prompt();ask=null}else $('how').showPopover()}}
+}
 // Claude 데스크톱 앱에서만: 밖에서는 앱 설치·열기 버튼, 설치한 앱 안에서는 아이콘과 단축키. 브라우저와 휴대폰에서는 아무것도 보이지 않는다
 (async()=>{
  const d=await self.claude?.use?.('desktop'),b=$('app'),note=t=>{$('note').textContent=t};if(!d)return;
