@@ -1,14 +1,18 @@
 #!/bin/bash
 # 모두의 스킬: 클라우드 Claude Code에 스킬을 한꺼번에 설치한다.
 # claude.ai/code 환경 설정의 Setup script에서 부른다. 실패한 것이 있어도 세션은 열리도록 늘 0으로 끝난다.
+# 한 번 설치하면 세션이 열릴 때와 메시지를 보낼 때마다 이 파일의 VERSION을 확인해, 바뀐 스킬만 바로 받는다(update.sh).
 # 스킬은 모두 각 원본 저장소에서, 맥에서 쓰던 것과 같은 판으로 바로 받는다. 만든 사람과 이용 조건은 원본 저장소를 따른다.
 # 이 파일은 cloud.py가 만든다. 직접 고치지 않는다.
+VERSION=4c6b3de008b6
+{   # 파이프로 받아 돌리는 동안 다른 명령이 뒷부분을 읽어 버리지 않도록 통째로 읽고 시작한다
 
 # 내 컴퓨터에서 실수로 돌리면 깔려 있던 스킬을 덮어쓰므로 막는다
 if [ "$(uname)" != Linux ] && [ -z "${SKILLS_TEST:-}" ]; then echo "클라우드 전용입니다."; exit 0; fi
 
 export HOME="${HOME:-/root}" GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 DO_NOT_TRACK=1
-export D="$HOME/.claude/skills" T; T=$(mktemp -d); mkdir -p "$D"
+export D="$HOME/.claude/skills" K="$HOME/.claude/cloud-skills" T P; T=$(mktemp -d); mkdir -p "$D" "$K"
+if command -v flock >/dev/null; then exec 9>"$K/lock"; flock -n 9 || { echo "이미 설치하고 있습니다."; exit 0; }; fi
 limit() { if command -v timeout >/dev/null; then timeout "$@"; else shift; "$@"; fi; }
 
 cat > "$T/list" <<'LIST'
@@ -528,6 +532,8 @@ skills/opengame
 skills/pixelcore
 @ DietrichGebert/ponytail c01848810e995f356b91dfcf5d1d24fa8c5dda67
 skills/ponytail
+@ pagespool-com/pagespool 9e96abe9f475a63ddb7884257951705c5e46eb61
+plugins/pagespool-realistic-3d-game-design/skills/realistic-3d-game-design
 @ morluto/rea 69a2faa1207d99920599376f737327b2d06f7133
 .agents/skills/reverse-engineer-anything
 @ dexhunter/seedance2-skill 516284d5bab58361bfdfed3cc96cee3e837d4c44
@@ -544,46 +550,8 @@ skills/threejs-cinematic-scenes
 video-prompting
 LIST
 awk -v t="$T" '/^@ /{n++; print $2, $3 > (t "/" n ".repo"); next} {print > (t "/" n ".paths")}' "$T/list"
-
-get() { # 저장소 하나에서 필요한 폴더만 받아 옮긴다
-  read -r repo ref < "$T/$1.repo"; w="$T/$1"
-  git init -q "$w" && cd "$w" && git remote add origin "https://github.com/$repo" || return
-  if ! grep -q '^|' "$T/$1.paths"; then sed 's/|.*//; s|^|/|; s|$|/|' "$T/$1.paths" | git sparse-checkout set --no-cone --stdin; fi
-  for try in 1 2 3; do
-    limit 150 git fetch -q --depth 1 --filter=blob:none origin "$ref" && limit 150 git checkout -q FETCH_HEAD && break
-    sleep $try
-  done
-  while IFS='|' read -r p n; do
-    n="${n:-${p##*/}}"; s="$w${p:+/$p}"
-    [ -f "$s/SKILL.md" ] || continue
-    rm -rf "$D/$n"; mkdir -p "$D/$n"; (cd "$s" && tar cf - --exclude=./.git .) | tar xf - -C "$D/$n"
-  done < "$T/$1.paths"
-  cd /; rm -rf "$w"
-}
-export -f get limit
-
-extras() { # 설정 파일을 함께 고치는 것들이라 하나씩 차례로 한다
-  limit 100 npx -y @opengsd/gsd-core@1.19.0 --claude --global </dev/null
-  if command -v uv >/dev/null; then limit 100 uv tool install -q graphifyy==0.9.96; else limit 100 pip3 install -q --user --break-system-packages graphifyy==0.9.96; fi
-  PATH="$HOME/.local/bin:$PATH" limit 60 graphify install </dev/null
-  command -v claude >/dev/null || { echo "claude 명령이 없어 플러그인은 건너뜀"; return; }
-  while read -r p repo; do
-    limit 60 claude plugin marketplace add "$repo" </dev/null; limit 60 claude plugin install "$p" </dev/null
-  done <<'PLUGINS'
-impeccable@impeccable pbakaus/impeccable
-show-me-the-prd@gptaku-plugins fivetaku/gptaku_plugins
-superpowers@superpowers-marketplace obra/superpowers-marketplace
-gamedev@awesome-gamedev-agent-skills gamedev-skills/awesome-gamedev-agent-skills
-lemo-opuscar@lemolab lemomo-ai/lemo-opuscar
-humanize-korean@im-not-ai epoko77-ai/im-not-ai
-PLUGINS
-}
-
-extras > "$T/extras.log" 2>&1 &
-ls "$T"/*.repo | sed 's|.*/||; s|\.repo||' | sort -n | xargs -P 8 -I{} bash -c 'get {}' > "$T/get.log" 2>&1
-# 맥에서 고쳐 쓰던 줄을 똑같이 고친다
-# 못 받은 스킬이 있어도 나머지는 고쳐지도록 파일마다 따로 적용한다
-base64 -d <<'PATCH' | gunzip | awk -v t="$T" '/^diff --git /{f=t "/" ++n ".diff"} {print > f}'
+grep -v '^@' "$T/list" | sed 's/.*|//; s|.*/||' > "$T/names"
+base64 -d <<'PATCH' | gunzip > "$T/patch"
 H4sIAAAAAAAC/+197XMc1Znvd/8Vp7wfkOwZ+ZU3mcqGQAIkkHAx2eytctWqZ6al6aine9LdI3ko
 6pZtFNZgczGLDQJsr6gYbFizEbbA8sVkq/hT8lEz+h/u7/c853T3jGZk8ZLdZFepCh7NnD4vz3ne
 37oRzM6aanUuyIx34Eij2vIzL6y2vMxPAi88cPwXzzz77FSrYWrb/LinWq1u+/Se/fv3bz/Dj39s
@@ -858,14 +826,85 @@ WMPG+tqAwrTcO7si0TVX87nc+6OSUa6KYhbpQXHrrOiAH90b6PhSDkjDhCnVjX77glAeJzfldAN0
 u7KPaUENEqJSeL15r8hmGxD9sIVev6BG/brtfDEQw5fremvZ9pG4qpdVKZXcTgAdhA3SoIRyc9mp
 JlKenmchaAR0sNfBnv8Pbrhp3m7dAAA=
 PATCH
-for p in "$T"/*.diff; do (cd "$D" && GIT_CEILING_DIRECTORIES="$D" git apply --whitespace=nowarn "$p"); done >> "$T/get.log" 2>&1
-[ -f "$D/hyperframes/scripts/plugin-cli.mjs" ] && node "$D/hyperframes/scripts/plugin-cli.mjs" telemetry disable >/dev/null 2>&1
-wait
+P=$(cksum < "$T/patch")   # 고친 줄이 달라지면 모두 다시 받는다
 
-{
-  echo "스킬 $(ls "$D" | while read -r n; do [ -f "$D/$n/SKILL.md" ] && echo; done | wc -l | tr -d ' ')개 설치됨 (목록 558개), ${SECONDS}초"
-  grep -v '^@' "$T/list" | sed 's/.*|//; s|.*/||' | while read -r n; do [ -f "$D/$n/SKILL.md" ] || echo "빠짐: $n"; done
-  grep -iE 'error|fatal|fail' "$T/get.log" "$T/extras.log" | sed "s|$T/||" | head -20
-} | tee "$HOME/.claude/cloud-skills.log"
-cp "$T/get.log" "$T/extras.log" "$HOME/.claude/" 2>/dev/null; rm -rf "$T"
+get() { # 저장소 하나에서 필요한 폴더만 받아 옮긴다. 지난번과 같으면 건너뛴다
+  read -r repo ref < "$T/$1.repo"; w="$T/$1"; done="$K/done-$( { echo "$P"; cat "$T/$1.repo" "$T/$1.paths"; } | cksum | tr ' ' '-')"
+  full() { while IFS='|' read -r p n; do [ -f "$D/${n:-${p##*/}}/SKILL.md" ] || return 1; done < "$T/$1.paths"; }
+  if [ -f "$done" ] && full "$1"; then return; fi
+  git init -q "$w" && cd "$w" && git remote add origin "https://github.com/$repo" || return
+  if ! grep -q '^|' "$T/$1.paths"; then sed 's/|.*//; s|^|/|; s|$|/|' "$T/$1.paths" | git sparse-checkout set --no-cone --stdin; fi
+  for try in 1 2 3; do
+    limit 150 git fetch -q --depth 1 --filter=blob:none origin "$ref" && limit 150 git checkout -q FETCH_HEAD && break
+    sleep $try
+  done
+  while IFS='|' read -r p n; do
+    n="${n:-${p##*/}}"; s="$w${p:+/$p}"
+    [ -f "$s/SKILL.md" ] || continue
+    rm -rf "${D:?}/$n"; mkdir -p "$D/$n"; (cd "$s" && tar cf - --exclude=./.git .) | tar xf - -C "$D/$n"; echo "$n" >> "$T/fetched"
+  done < "$T/$1.paths"
+  cd /; rm -rf "$w"; full "$1" && touch "$done"
+}
+export -f get limit
+
+extras() { # 설정 파일을 함께 고치는 것들이라 하나씩 차례로 한다
+  done="$K/done-extras-$(echo '1.19.0 0.9.96 impeccable@impeccable show-me-the-prd@gptaku-plugins superpowers@superpowers-marketplace gamedev@awesome-gamedev-agent-skills lemo-opuscar@lemolab humanize-korean@im-not-ai' | cksum | tr ' ' '-')"
+  if [ -f "$done" ]; then return; fi
+  limit 100 npx -y @opengsd/gsd-core@1.19.0 --claude --global </dev/null
+  if command -v uv >/dev/null; then limit 100 uv tool install -q graphifyy==0.9.96; else limit 100 pip3 install -q --user --break-system-packages graphifyy==0.9.96; fi
+  PATH="$HOME/.local/bin:$PATH" limit 60 graphify install </dev/null
+  command -v claude >/dev/null || { echo "claude 명령이 없어 플러그인은 건너뜀"; return; }
+  while read -r p repo; do
+    limit 60 claude plugin marketplace add "$repo" </dev/null; limit 60 claude plugin install "$p" </dev/null || bad=1
+  done <<'PLUGINS'
+impeccable@impeccable pbakaus/impeccable
+show-me-the-prd@gptaku-plugins fivetaku/gptaku_plugins
+superpowers@superpowers-marketplace obra/superpowers-marketplace
+gamedev@awesome-gamedev-agent-skills gamedev-skills/awesome-gamedev-agent-skills
+lemo-opuscar@lemolab lemomo-ai/lemo-opuscar
+humanize-korean@im-not-ai epoko77-ai/im-not-ai
+PLUGINS
+  [ -z "${bad:-}" ] && [ -f "$D/graphify/SKILL.md" ] && [ -f "$D/gsd-help/SKILL.md" ] && touch "$done"
+}
+
+extras > "$T/extras.log" 2>&1 &
+: > "$T/fetched"; seq "$(ls "$T"/*.repo | wc -l)" | xargs -P 8 -I{} bash -c 'get {}' > "$T/get.log" 2>&1
+
+# 맥에서 고쳐 쓰던 줄을 똑같이 고친다. 못 받은 스킬이 있어도 나머지는 고쳐지도록 파일마다 따로, 방금 받은 것에만 적용한다
+awk -v t="$T" '/^diff --git /{f=t "/" ++n ".diff"} {print > f}' "$T/patch"
+for p in "$T"/*.diff; do
+  n=$(sed -n '1s|^diff --git a/\([^/]*\)/.*|\1|p' "$p"); grep -qxF "$n" "$T/fetched" && (cd "$D" && GIT_CEILING_DIRECTORIES="$D" git apply --whitespace=nowarn "$p")
+done >> "$T/get.log" 2>&1
+[ -f "$D/hyperframes/scripts/plugin-cli.mjs" ] && node "$D/hyperframes/scripts/plugin-cli.mjs" telemetry disable </dev/null >/dev/null 2>&1
+
+# 맥에서 지운 스킬은 여기서도 지운다. 이 파일이 깔았던 것만 지운다
+[ -f "$K/names" ] && grep -vxFf "$T/names" "$K/names" | while read -r n; do [ -n "$n" ] && rm -rf "${D:?}/$n" && echo "지움: $n"; done
+cp "$T/names" "$K/names"; wait
+
+# 세션이 열릴 때와 메시지를 보낼 때마다 뒤에서 조용히 확인하게 한다. 대화는 기다리지 않는다
+cat > "$K/update.sh" <<'UPDATE'
+#!/bin/bash
+f=$(curl -fsSL -m 20 "${SKILLS_URL:-https://raw.githubusercontent.com/seaflo42-coder/modu-skill/main/cloud-skills.sh}") || exit 0
+v=$(printf '%s\n' "$f" | sed -n 's/^VERSION=//p' | head -1)
+[ -n "$v" ] && [ "$v" != "$(cat "$HOME/.claude/cloud-skills/version" 2>/dev/null)" ] && printf '%s\n' "$f" | bash
 exit 0
+UPDATE
+node -e '
+const fs=require("fs"),p=process.env.HOME+"/.claude/settings.json";let s={};
+if(fs.existsSync(p))s=JSON.parse(fs.readFileSync(p,"utf8"));
+for(const e of ["SessionStart","UserPromptSubmit"]){const h=((s.hooks??={})[e]??=[]);
+if(!JSON.stringify(h).includes("cloud-skills/update.sh"))h.push({hooks:[{type:"command",command:"bash ~/.claude/cloud-skills/update.sh >/dev/null 2>&1",async:true,timeout:600}]})}
+fs.writeFileSync(p,JSON.stringify(s,null,2))
+' </dev/null >> "$T/extras.log" 2>&1
+
+while read -r n; do [ -f "$D/$n/SKILL.md" ] || echo "$n"; done < "$T/names" > "$T/missing"
+[ -f "$D/graphify/SKILL.md" ] || echo graphify >> "$T/missing"; [ -f "$D/gsd-help/SKILL.md" ] || echo gsd >> "$T/missing"
+[ -s "$T/missing" ] || echo "$VERSION" > "$K/version"   # 빠진 것이 있으면 다음 세션에서 다시 시도한다
+{
+  if [ -s "$T/missing" ]; then echo "목록 559개 중 빠진 것이 있습니다"; sed 's/^/빠짐: /' "$T/missing"; else echo "스킬 559개가 모두 있습니다"; fi
+  echo "이번에 새로 받은 것 $(sort -u "$T/fetched" | wc -l | tr -d ' ')개, ${SECONDS}초"
+  grep -iE 'error|fatal|fail' "$T/get.log" "$T/extras.log" | sed "s|$T/||" | head -20
+} | tee "$K/last.log"
+cp "$T/get.log" "$T/extras.log" "$K/" 2>/dev/null; rm -rf "$T"
+exit 0
+}
