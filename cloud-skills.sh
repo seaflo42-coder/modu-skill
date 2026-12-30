@@ -582,7 +582,8 @@ PLUGINS
 extras > "$T/extras.log" 2>&1 &
 ls "$T"/*.repo | sed 's|.*/||; s|\.repo||' | sort -n | xargs -P 8 -I{} bash -c 'get {}' > "$T/get.log" 2>&1
 # 맥에서 고쳐 쓰던 줄을 똑같이 고친다
-(cd "$D" && base64 -d <<'PATCH' | gunzip | GIT_CEILING_DIRECTORIES="$D" git apply --whitespace=nowarn -) >> "$T/get.log" 2>&1
+# 못 받은 스킬이 있어도 나머지는 고쳐지도록 파일마다 따로 적용한다
+base64 -d <<'PATCH' | gunzip | awk -v t="$T" '/^diff --git /{f=t "/" ++n ".diff"} {print > f}'
 H4sIAAAAAAAC/+197XMc1Znvd/8Vp7wfkOwZ+ZU3mcqGQAIkkHAx2eytctWqZ6al6aine9LdI3ko
 6pZtFNZgczGLDQJsr6gYbFizEbbA8sVkq/hT8lEz+h/u7/c853T3jGZk8ZLdZFepCh7NnD4vz3ne
 37oRzM6aanUuyIx34Eij2vIzL6y2vMxPAi88cPwXzzz77FSrYWrb/LinWq1u+/Se/fv3bz/Dj39s
@@ -857,6 +858,7 @@ WMPG+tqAwrTcO7si0TVX87nc+6OSUa6KYhbpQXHrrOiAH90b6PhSDkjDhCnVjX77glAeJzfldAN0
 u7KPaUENEqJSeL15r8hmGxD9sIVev6BG/brtfDEQw5fremvZ9pG4qpdVKZXcTgAdhA3SoIRyc9mp
 JlKenmchaAR0sNfBnv8Pbrhp3m7dAAA=
 PATCH
+for p in "$T"/*.diff; do (cd "$D" && GIT_CEILING_DIRECTORIES="$D" git apply --whitespace=nowarn "$p"); done >> "$T/get.log" 2>&1
 [ -f "$D/hyperframes/scripts/plugin-cli.mjs" ] && node "$D/hyperframes/scripts/plugin-cli.mjs" telemetry disable >/dev/null 2>&1
 wait
 
